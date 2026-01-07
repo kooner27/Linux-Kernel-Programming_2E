@@ -52,7 +52,10 @@ else
   # 'KDIR' is the Linux 'kernel headers' package on your host system; this is
   # usually an x86_64, but could be anything, really (f.e. building directly
   # on a Raspberry Pi implies that it's the host)
-  KDIR ?= /lib/modules/$(shell uname -r)/build
+	  # KDIR ?= /lib/modules/$(shell uname -r)/build
+  # KDIR := /home/k/code/linux/kbuild/min
+  KDIR := /lib/modules/6.18.0-virtme/build/
+
 endif
 #---
 
@@ -89,7 +92,9 @@ endif
 # out the following line
 ccflags-y   += -DDYNAMIC_DEBUG_MODULE
 
-KMODDIR ?= /lib/modules/$(shell uname -r)
+# KMODDIR ?= /lib/modules/$(shell uname -r)
+KMODDIR ?= /lib/modules/6.18.0-virtme/
+
 
 all:
 	@echo
@@ -112,10 +117,10 @@ install:
 	sudo make -C $(KDIR) M=$(PWD) modules_install
 	sudo depmod
 #	Strip: only strip debug symbols else it won't load correctly
-	@echo " [If !debug, stripping debug info from ${KMODDIR}/extra/ core_lkm and user_lkm .ko's]"
+	@echo " [If !debug, stripping debug info from ${KMODDIR}/updates/ core_lkm and user_lkm .ko's]"
 	if [ "${MYDEBUG}" != "y" ]; then \
-	   sudo ${STRIP} --strip-debug ${KMODDIR}/extra/core_lkm.ko ; \
-	   sudo ${STRIP} --strip-debug ${KMODDIR}/extra/user_lkm.ko ; \
+	   sudo ${STRIP} --strip-debug ${KMODDIR}/updates/core_lkm.ko ; \
+	   sudo ${STRIP} --strip-debug ${KMODDIR}/updates/user_lkm.ko ; \
 	fi
 nsdeps:
 	@echo "--- nsdeps (namespace dependencies resolution; for possibly importing ns's) ---"

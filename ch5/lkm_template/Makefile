@@ -71,7 +71,10 @@ else
   # 'KDIR' is the Linux 'kernel headers' package on your host system; this is
   # usually an x86_64, but could be anything, really (f.e. building directly
   # on a Raspberry Pi implies that it's the host)
-  KDIR ?= /lib/modules/$(shell uname -r)/build
+  # KDIR ?= /lib/modules/$(shell uname -r)/build
+  # KDIR := /home/k/code/linux/kbuild/min
+  KDIR := /lib/modules/6.18.0-virtme/build/
+
 endif
 #---
 
@@ -93,8 +96,10 @@ obj-m          += ${FNAME_C}.o
 # generation of debug symbols, if so required. Also, realize that the DEBUG
 # macro is turned on by many CONFIG_*DEBUG* options; hence, we use a different
 # macro var name, MYDEBUG).
-MYDEBUG := n
-DBG_STRIP := y
+
+# i want by default debug on and not stripped
+MYDEBUG := y
+DBG_STRIP := n
 ifeq (${MYDEBUG}, y)
 # https://www.kernel.org/doc/html/latest/kbuild/makefiles.html#compilation-flags
 # EXTRA_CFLAGS deprecated; use ccflags-y
@@ -106,7 +111,8 @@ endif
 # We always keep the dynamic debug facility enabled; this allows us to dynamically
 # turn on/off debug printk's later... To disable it simply comment out the following line
 ccflags-y   += -DDYNAMIC_DEBUG_MODULE
-KMODDIR ?= /lib/modules/$(shell uname -r)
+# KMODDIR ?= /lib/modules/$(shell uname -r)
+KMODDIR ?= /lib/modules/6.18.0-virtme/
 
 # Gain access to kernel configs (the '-' says 'continue on error')
 -include $(KDIR)/.config
@@ -143,9 +149,9 @@ install:
 	@echo " [Now for the 'sudo make install' ]"
 	sudo make -C $(KDIR) M=$(PWD) modules_install
 	sudo depmod
-	@echo " [If !debug and !(module signing), stripping debug info from ${KMODDIR}/extra/${FNAME_C}.ko]"
+	@echo " [If !debug and !(module signing), stripping debug info from ${KMODDIR}/updates/${FNAME_C}.ko]"
 	if [ "${DBG_STRIP}" = "y" ]; then \
-           sudo ${STRIP} --strip-debug ${KMODDIR}/extra/${FNAME_C}.ko ; \
+           sudo ${STRIP} --strip-debug ${KMODDIR}/updates/${FNAME_C}.ko ; \
 	fi
 dt:
 ifeq (,$(shell which dtc))
